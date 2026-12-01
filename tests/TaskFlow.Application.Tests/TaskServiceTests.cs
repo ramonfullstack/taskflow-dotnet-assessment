@@ -65,6 +65,17 @@ public sealed class TaskServiceTests
         Assert.Null(result);
     }
 
+    [Fact]
+    public async Task ListAsync_rejects_undefined_status_values()
+    {
+        var service = new TaskService(new InMemoryTaskRepository());
+
+        var exception = await Assert.ThrowsAsync<TaskValidationException>(() =>
+            service.ListAsync("user-1", (TaskState)99, null, default));
+
+        Assert.Equal("status", exception.Field);
+    }
+
     private sealed class InMemoryTaskRepository : ITaskRepository
     {
         public List<TaskItem> Items { get; } = [];

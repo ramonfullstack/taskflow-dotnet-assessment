@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using TaskFlow.Application.Auth;
 using TaskFlow.Domain.Tasks;
 using TaskFlow.Domain.Users;
 using TaskFlow.Infrastructure.Persistence;
@@ -50,5 +51,20 @@ public sealed class TaskRepositoryTests
         var result = await new TaskRepository(db).GetByIdAsync(item.Id, "another-user", default);
 
         Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task UserRepository_translates_unique_email_constraint_to_conflict_exception()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<TaskFlowDbContext>().UseSqlite(connection).Options;
+        await using var db = new TaskFlowDbContext(options);
+        await db.Database.EnsureCreatedAsync();
+        var repository = new UserRepository(db);
+        await repository.AddAsync(new UserAccount("duplicate@example.test", "First", "hash"), default);
+
+        await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(() =>
+            repository.AddAsync(new UserAccount("duplicate@example.test", "Second", "hash"), default));
     }
 }

@@ -28,13 +28,24 @@ public sealed class AuthService(IUserRepository users, IPasswordService password
     public async Task<AuthUser> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
         var email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
-        try { _ = new MailAddress(email); }
-        catch (FormatException) { throw new AuthValidationException("email", "Enter a valid email address."); }
+        if (email.Length > 254)
+            throw new AuthValidationException("email", "Email cannot exceed 254 characters.");
+        try
+        {
+            var parsedEmail = new MailAddress(email);
+            if (!string.Equals(parsedEmail.Address, email, StringComparison.OrdinalIgnoreCase))
+                throw new AuthValidationException("email", "Enter a valid email address.");
+        }
+        catch (FormatException)
+        {
+            throw new AuthValidationException("email", "Enter a valid email address.");
+        }
         var displayName = request.DisplayName?.Trim() ?? string.Empty;
         if (displayName.Length is < 2 or > 80)
             throw new AuthValidationException("displayName", "Name must contain between 2 and 80 characters.");
-        if (string.IsNullOrEmpty(request.Password) || request.Password.Length < 8 || !request.Password.Any(char.IsDigit) || !request.Password.Any(char.IsLetter))
-            throw new AuthValidationException("password", "Password must be at least 8 characters and include a letter and a number.");
+        if (string.IsNullOrEmpty(request.Password) || request.Password.Length is < 8 or > 128 ||
+            !request.Password.Any(char.IsDigit) || !request.Password.Any(char.IsLetter))
+            throw new AuthValidationException("password", "Password must contain 8–128 characters, including a letter and a number.");
         if (await users.FindByEmailAsync(email, cancellationToken) is not null)
             throw new EmailAlreadyRegisteredException();
 

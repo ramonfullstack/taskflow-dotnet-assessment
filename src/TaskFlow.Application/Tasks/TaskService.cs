@@ -24,8 +24,12 @@ public sealed class TaskService(ITaskRepository repository)
     public Task<TaskItem?> GetByIdAsync(Guid id, string userId, CancellationToken cancellationToken) =>
         repository.GetByIdAsync(id, userId, cancellationToken);
 
-    public Task<IReadOnlyList<TaskItem>> ListAsync(string userId, TaskState? status, string? search, CancellationToken cancellationToken) =>
-        repository.ListAsync(userId, status, string.IsNullOrWhiteSpace(search) ? null : search.Trim(), cancellationToken);
+    public Task<IReadOnlyList<TaskItem>> ListAsync(string userId, TaskState? status, string? search, CancellationToken cancellationToken)
+    {
+        if (status.HasValue && !Enum.IsDefined(status.Value))
+            throw new TaskValidationException("status", "Status must be Todo, InProgress, or Done.");
+        return repository.ListAsync(userId, status, string.IsNullOrWhiteSpace(search) ? null : search.Trim(), cancellationToken);
+    }
 
     public async Task<TaskItem?> UpdateAsync(Guid id, string userId, UpdateTaskRequest request, CancellationToken cancellationToken)
     {

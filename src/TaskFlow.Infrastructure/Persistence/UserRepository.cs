@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.Sqlite;
 using TaskFlow.Application.Auth;
 using TaskFlow.Domain.Users;
 
@@ -12,6 +13,20 @@ public sealed class UserRepository(TaskFlowDbContext db) : IUserRepository
     public async Task AddAsync(UserAccount user, CancellationToken cancellationToken)
     {
         await db.Users.AddAsync(user, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (IsUniqueEmailViolation(exception))
+        {
+            throw new EmailAlreadyRegisteredException();
+        }
     }
+
+    private static bool IsUniqueEmailViolation(DbUpdateException exception) =>
+        exception.GetBaseException() is SqliteException
+        {
+            SqliteErrorCode: 19,
+            SqliteExtendedErrorCode: 2067
+        };
 }

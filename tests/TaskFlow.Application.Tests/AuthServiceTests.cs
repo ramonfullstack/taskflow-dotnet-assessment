@@ -22,6 +22,7 @@ public sealed class AuthServiceTests
 
     [Theory]
     [InlineData("bad-email", "Valid Person", "Password7", "email")]
+    [InlineData("Person <person@example.com>", "Valid Person", "Password7", "email")]
     [InlineData("person@example.com", "A", "Password7", "displayName")]
     [InlineData("person@example.com", "Valid Person", "short", "password")]
     public async Task RegisterAsync_rejects_invalid_input(string email, string displayName, string password, string field)
@@ -32,6 +33,17 @@ public sealed class AuthServiceTests
             service.RegisterAsync(new RegisterRequest(email, displayName, password), default));
 
         Assert.Equal(field, exception.Field);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_rejects_passwords_longer_than_128_characters()
+    {
+        var service = new AuthService(new InMemoryUserRepository(), new TestPasswordService());
+
+        var exception = await Assert.ThrowsAsync<AuthValidationException>(() =>
+            service.RegisterAsync(new RegisterRequest("person@example.com", "Valid Person", new string('a', 128) + "1"), default));
+
+        Assert.Equal("password", exception.Field);
     }
 
     [Fact]

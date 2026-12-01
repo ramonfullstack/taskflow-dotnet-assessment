@@ -41,6 +41,13 @@ public sealed class AuthenticationEndpointTests : IClassFixture<WebApplicationFa
             password = "ReviewPass8"
         });
         Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+        var duplicateRegistration = await _client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = email.ToUpperInvariant(),
+            displayName = "Duplicate User",
+            password = "ReviewPass9"
+        });
+        Assert.Equal(HttpStatusCode.Conflict, duplicateRegistration.StatusCode);
 
         var login = await _client.PostAsJsonAsync("/api/auth/login", new { email, password = "ReviewPass8" });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
@@ -50,6 +57,14 @@ public sealed class AuthenticationEndpointTests : IClassFixture<WebApplicationFa
 
         var profile = await _client.GetAsync("/api/auth/me");
         Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
+
+        var missingStatus = await _client.PostAsJsonAsync("/api/tasks", new
+        {
+            title = "Task missing status",
+            description = "Status is required"
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, missingStatus.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _client.GetAsync("/api/tasks?status=99")).StatusCode);
 
         var created = await _client.PostAsJsonAsync("/api/tasks", new
         {

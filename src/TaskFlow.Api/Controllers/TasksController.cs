@@ -32,7 +32,7 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
     public async Task<ActionResult<TaskResponse>> Create(TaskBody body, CancellationToken cancellationToken)
     {
         var result = await tasks.CreateAsync(CurrentUserId,
-            new CreateTaskRequest(body.Title, body.Description, body.Status, body.DueDate), cancellationToken);
+            new CreateTaskRequest(body.Title, body.Description, body.Status!.Value, body.DueDate), cancellationToken);
         return CreatedAtAction(nameof(Get), new { id = result.Id }, TaskResponse.From(result));
     }
 
@@ -40,7 +40,7 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
     public async Task<ActionResult<TaskResponse>> Update(Guid id, TaskBody body, CancellationToken cancellationToken)
     {
         var result = await tasks.UpdateAsync(id, CurrentUserId,
-            new UpdateTaskRequest(body.Title, body.Description, body.Status, body.DueDate), cancellationToken);
+            new UpdateTaskRequest(body.Title, body.Description, body.Status!.Value, body.DueDate), cancellationToken);
         return result is null ? NotFound() : Ok(TaskResponse.From(result));
     }
 
@@ -52,9 +52,9 @@ public sealed class TasksController(TaskService tasks) : ControllerBase
 }
 
 public sealed record TaskBody(
-    [Required, MinLength(1), MaxLength(120)] string Title,
+    [Required, MinLength(3), MaxLength(120)] string Title,
     [MaxLength(1000)] string? Description,
-    TaskState Status,
+    [Required] TaskState? Status,
     DateOnly? DueDate);
 
 public sealed record TaskResponse(Guid Id, string Title, string? Description, TaskState Status, DateOnly? DueDate,
