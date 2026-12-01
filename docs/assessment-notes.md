@@ -14,7 +14,7 @@ As an individual contributor managing several small commitments, I want one priv
 
 ## Architecture walkthrough
 
-The HTTP layer depends on application use cases and infrastructure adapters. Application depends on the domain and defines ports such as `ITaskRepository` and `IUserRepository`; Infrastructure implements those ports with EF Core and SQLite. The domain has no dependency on API, EF Core, or React.
+The API is the composition root and registers each layer through focused dependency-injection extensions. The HTTP layer depends on application use cases and infrastructure adapters. Application depends on the domain and defines ports such as `ITaskRepository` and `IUserRepository`; Infrastructure implements those ports with EF Core and SQLite. The domain has no dependency on API, EF Core, or React.
 
 Authentication uses ASP.NET Core's password hasher and short-lived signed JWT access tokens. The API uses the authenticated name-identifier claim as the task owner ID and applies that owner filter in repository reads. SQLite stores both users and tasks, with a unique email index, a task-to-user foreign key, and a cascade delete rule.
 

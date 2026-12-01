@@ -104,3 +104,7 @@ The API allows the Vite origin `http://localhost:5173` by default. Set `Cors__Al
 ## Assessment notes
 
 See [docs/assessment-notes.md](docs/assessment-notes.md) for the user story, design walkthrough, GenAI prompt, representative implementation, and review notes about validating AI-generated suggestions.
+
+See [docs/api-contract.md](docs/api-contract.md) for request schemas, response codes, validation rules, authentication, and ownership behavior.
+
+See [docs/architecture.md](docs/architecture.md) for layer boundaries, SOLID decisions, request flow, security constraints, and deliberate scope choices.
