@@ -40,6 +40,8 @@ public static class DependencyInjection
     public static WebApplication UseTaskFlowApi(this WebApplication app)
     {
         app.UseExceptionHandler();
+        if (!app.Environment.IsDevelopment())
+            app.UseHsts();
         app.UseHttpsRedirection();
         app.UseCors();
         app.UseAuthentication();
